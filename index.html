@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaya Archimedes Interaktif</title>
+  <style>
+    :root{
+      --bg1:#0b1f3a;
+      --bg2:#1f6fb2;
+      --bg3:#6fd3f5;
+      --card:rgba(255,255,255,0.16);
+      --card-strong:rgba(255,255,255,0.22);
+      --text:#f4fbff;
+      --muted:#d9efff;
+      --accent:#8b7dff;
+      --accent2:#67d8f7;
+      --good:#6ee7b7;
+      --warn:#ffd166;
+      --bad:#ff7b7b;
+      --shadow:0 12px 30px rgba(0,0,0,.18);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box;scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(139,125,255,.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(103,216,247,.18), transparent 30%),
+        linear-gradient(135deg,var(--bg1),var(--bg2) 52%,var(--bg3));
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    .bubble,.bubble2,.bubble3{
+      position:fixed;
+      border-radius:50%;
+      pointer-events:none;
+      opacity:.15;
+      z-index:0;
+      background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(255,255,255,.15));
+      animation:floatBubble linear infinite;
+    }
+    .bubble{width:90px;height:90px;left:6%;bottom:-100px;animation-duration:16s}
+    .bubble2{width:46px;height:46px;left:75%;bottom:-60px;animation-duration:11s;animation-delay:2s}
+    .bubble3{width:120px;height:120px;left:88%;bottom:-140px;animation-duration:18s;animation-delay:5s}
+
+    @keyframes floatBubble{
+      0%{transform:translateY(0) translateX(0)}
+      50%{transform:translateY(-50vh) translateX(22px)}
+      100%{transform:translateY(-110vh) translateX(-10px)}
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter:blur(14px);
+      background:rgba(8,24,52,.45);
+      border-bottom:1px solid rgba(255,255,255,.14);
+    }
+
+    .nav{
+      max-width:1200px;
+      margin:auto;
+      padding:14px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:800;
+      letter-spacing:.5px;
+    }
+
+    .brand .logo{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      box-shadow:var(--shadow);
+    }
+
+    .nav-links{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .nav-links a,.btn{
+      text-decoration:none;
+      color:white;
+      padding:11px 16px;
+      border-radius:999px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.16);
+      transition:.25s transform,.25s background,.25s box-shadow;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+    }
+
+    .nav-links a:hover,.btn:hover{
+      transform:translateY(-2px);
+      background:rgba(255,255,255,.20);
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border:none;
+      box-shadow:var(--shadow);
+      color:white;
+    }
+
+    .container{
+      position:relative;
+      z-index:1;
+      max-width:1200px;
+      margin:auto;
+      padding:24px 20px 80px;
+    }
+
+    .hero{
+      min-height:86vh;
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:28px;
+      align-items:center;
+      padding:30px 0 40px;
+    }
+
+    .hero-card,.card{
+      background:var(--card);
+      border:1px solid rgba(255,255,255,.18);
+      backdrop-filter:blur(16px);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .hero-text{padding:34px}
+
+    .eyebrow{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.12);
+      color:#e8f8ff;
+      font-size:.95rem;
+      margin-bottom:18px;
+    }
+
+    h1{
+      font-size:clamp(2.5rem,5vw,4.7rem);
+      line-height:1.03;
+      margin:0 0 16px;
+    }
+
+    .subtitle{
+      font-size:clamp(1rem,2vw,1.2rem);
+      color:var(--muted);
+      line-height:1.7;
+      margin-bottom:22px;
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .hero-visual{
+      padding:22px;
+      min-height:520px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .scene{
+      position:relative;
+      height:100%;
+      min-height:470px;
+      border-radius:26px;
+      overflow:hidden;
+      background:
+        linear-gradient(to top, rgba(16, 83, 150, .88) 0 42%, rgba(162,233,255,.28) 42% 58%, rgba(255,255,255,.08) 58% 100%);
+      border:1px solid rgba(255,255,255,.17);
+    }
+
+    .sun{
+      position:absolute;
+      top:28px;
+      right:28px;
+      width:88px;
+      height:88px;
+      border-radius:50%;
+      background:radial-gradient(circle, #fff3c2 0 35%, #ffd166 36% 70%, rgba(255,209,102,.15) 71% 100%);
+      box-shadow:0 0 40px rgba(255,209,102,.35);
+    }
+
+    .boat{
+      position:absolute;
+      left:50%;
+      top:38%;
+      transform:translateX(-50%);
+      width:180px;
+      height:80px;
+      animation:boatBob 3.2s ease-in-out infinite;
+    }
+
+    .boat::before{
+      content:"";
+      position:absolute;
+      bottom:0;
+      left:12px;
+      width:156px;
+      height:34px;
+      background:linear-gradient(180deg,#b67f51,#7a5333);
+      clip-path:polygon(0 0,100% 0,85% 100%,15% 100%);
+      border-radius:8px;
+    }
+
+    .boat::after{
+      content:"";
+      position:absolute;
+      bottom:34px;
+      left:56px;
+      width:70px;
+      height:18px;
+      border-radius:8px 8px 0 0;
+      background:linear-gradient(180deg,#f7fbff,#d7e5f6);
+    }
+
+    .waterline{
+      position:absolute;
+      left:0;
+      right:0;
+      top:42%;
+      height:18px;
+      background:linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.05), rgba(255,255,255,.22));
+      animation:waveFlow 5s linear infinite;
+    }
+
+    .wave,.wave2{
+      position:absolute;
+      left:-10%;
+      width:120%;
+      height:120px;
+      border-radius:50%;
+      background:rgba(255,255,255,.07);
+      filter:blur(1px);
+    }
+
+    .wave{top:39%; animation:waveMove 6s ease-in-out infinite}
+    .wave2{top:44%; animation:waveMove 7.5s ease-in-out infinite reverse}
+
+    .float-object{
+      position:absolute;
+      left:50%;
+      top:56%;
+      width:76px;
+      height:76px;
+      transform:translate(-50%, -50%);
+      border-radius:18px;
+      background:linear-gradient(135deg,#ffd166,#fb8500);
+      box-shadow:0 14px 28px rgba(0,0,0,.20);
+      animation:objectBob 2.8s ease-in-out infinite;
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      color:#16324f;
+    }
+
+    .force{
+      position:absolute;
+      left:calc(50% + 54px);
+      width:8px;
+      border-radius:10px;
+      background:linear-gradient(180deg,#fff,rgba(255,255,255,.2));
+    }
+
+    .force.up{top:49%; height:95px}
+    .force.down{top:57%; height:95px}
+
+    .force.up::after,.force.down::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      border-left:10px solid transparent;
+      border-right:10px solid transparent;
+    }
+
+    .force.up::after{top:-14px; border-bottom:16px solid #7ef9ff}
+    .force.down::after{bottom:-14px; border-top:16px solid #ffd166}
+
+    .force-label{
+      position:absolute;
+      font-size:.92rem;
+      font-weight:700;
+      color:white;
+      text-shadow:0 2px 8px rgba(0,0,0,.4);
+    }
+
+    .label-up{left:calc(50% + 68px); top:45%}
+    .label-down{left:calc(50% + 68px); top:76%}
+
+    @keyframes boatBob{
+      0%,100%{transform:translateX(-50%) translateY(0)}
+      50%{transform:translateX(-50%) translateY(6px)}
+    }
+
+    @keyframes objectBob{
+      0%,100%{transform:translate(-50%,-50%) translateY(0)}
+      50%{transform:translate(-50%,-50%) translateY(6px)}
+    }
+
+    @keyframes waveMove{
+      0%,100%{transform:translateX(0)}
+      50%{transform:translateX(-4%)}
+    }
+
+    @keyframes waveFlow{
+      0%{transform:translateX(-3%)}
+      50%{transform:translateX(3%)}
+      100%{transform:translateX(-3%)}
+    }
+
+    section{margin-top:28px}
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin:0 0 18px;
+      font-size:clamp(1.5rem,3vw,2.2rem);
+    }
+
+    .section-title .badge{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg,rgba(139,125,255,.95),rgba(103,216,247,.95));
+      box-shadow:var(--shadow);
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:22px;
+    }
+
+    .card{padding:26px}
+
+    .card p{
+      color:var(--muted);
+      line-height:1.8;
+    }
+
+    .highlight{
+      background:linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,.07));
+      border-left:4px solid var(--accent2);
+      padding:15px 16px;
+      border-radius:16px;
+      margin:16px 0;
+    }
+
+    .formula{
+      text-align:center;
+      font-size:clamp(2rem,4vw,3rem);
+      font-weight:900;
+      margin:18px 0;
+      letter-spacing:1px;
+      color:#fff;
+      text-shadow:0 4px 18px rgba(0,0,0,.18);
+    }
+
+    .mini-list{
+      display:grid;
+      gap:12px;
+      margin-top:14px;
+    }
+
+    .mini-item{
+      padding:14px 15px;
+      border-radius:18px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.12);
+    }
+
+    .states{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+      margin-top:16px;
+    }
+
+    .state{
+      padding:18px;
+      border-radius:22px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.15);
+    }
+
+    .state h4{margin:0 0 8px}
+    .state p{margin:0}
+    .state .icon{
+      font-size:2rem;
+      margin-bottom:8px;
+      display:block;
+    }
+
+    .sim-layout{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:20px;
+    }
+
+    .sim-panel{
+      padding:22px;
+      border-radius:24px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.15);
+    }
+
+    .range-group{margin-bottom:18px}
+
+    .range-header{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+      font-weight:700;
+    }
+
+    input[type="range"]{
+      width:100%;
+      accent-color:#7ef9ff;
+      cursor:pointer;
+    }
+
+    .sim-water{
+      position:relative;
+      min-height:440px;
+      border-radius:28px;
+      overflow:hidden;
+      background:linear-gradient(to top, rgba(18,95,160,.95) 0 58%, rgba(192,242,255,.26) 58% 100%);
+      border:1px solid rgba(255,255,255,.15);
+    }
+
+    .sim-surface{
+      position:absolute;
+      top:58%;
+      left:0;
+      right:0;
+      height:14px;
+      background:linear-gradient(90deg, rgba(255,255,255,.30), rgba(255,255,255,.05), rgba(255,255,255,.30));
+    }
+
+    .sim-object{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      width:110px;
+      height:110px;
+      border-radius:22px;
+      background:linear-gradient(135deg,#ffd166,#ff8a3d);
+      box-shadow:0 16px 25px rgba(0,0,0,.22);
+      transition:top .45s ease, transform .45s ease, height .35s ease, width .35s ease;
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      color:#16324f;
+    }
+
+    .arrow{
+      position:absolute;
+      left:70%;
+      width:8px;
+      border-radius:8px;
+      transition:height .35s ease, top .35s ease;
+    }
+
+    .arrow.up{background:linear-gradient(180deg,#ffffff,#66f7ff)}
+    .arrow.down{background:linear-gradient(180deg,#ffd166,#ff9f1c)}
+
+    .arrow.up::after,.arrow.down::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      border-left:11px solid transparent;
+      border-right:11px solid transparent;
+    }
+
+    .arrow.up::after{top:-16px;border-bottom:18px solid #7ef9ff}
+    .arrow.down::after{bottom:-16px;border-top:18px solid #ffd166}
+
+    .sim-label{
+      position:absolute;
+      left:72%;
+      font-size:.95rem;
+      font-weight:700;
+      text-shadow:0 2px 8px rgba(0,0,0,.35);
+    }
+
+    .status-pill{
+      display:inline-flex;
+      padding:10px 16px;
+      border-radius:999px;
+      font-weight:800;
+      letter-spacing:.3px;
+      margin-top:8px;
+    }
+
+    .status-float{
+      background:rgba(110,231,183,.20);
+      color:#d9fff0;
+      border:1px solid rgba(110,231,183,.5);
+    }
+
+    .status-neutral{
+      background:rgba(255,209,102,.20);
+      color:#fff1bf;
+      border:1px solid rgba(255,209,102,.5);
+    }
+
+    .status-sink{
+      background:rgba(255,123,123,.20);
+      color:#ffe0e0;
+      border:1px solid rgba(255,123,123,.5);
+    }
+
+    .calc-box{
+      margin-top:14px;
+      padding:16px;
+      border-radius:18px;
+      background:rgba(0,0,0,.12);
+      line-height:1.8;
+      color:#e7f7ff;
+    }
+
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+      margin-top:14px;
+    }
+
+    .metric{
+      padding:16px;
+      border-radius:20px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+    }
+
+    .metric .big{
+      font-size:1.4rem;
+      font-weight:900;
+      margin-top:6px;
+    }
+
+    .applications{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+
+    .app{
+      padding:18px;
+      border-radius:22px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.15);
+      transition:transform .25s ease, background .25s ease;
+    }
+
+    .app:hover{
+      transform:translateY(-4px);
+      background:rgba(255,255,255,.16);
+    }
+
+    .app .emoji{font-size:2rem}
+
+    .summary-list{
+      display:grid;
+      gap:12px;
+    }
+
+    .summary-item{
+      padding:14px 16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.15);
+    }
+
+    .quiz-question{
+      padding:18px;
+      border-radius:22px;
+      background:rgba(255,255,255,.09);
+      margin-bottom:18px;
+      border:1px solid rgba(255,255,255,.14);
+    }
+
+    .question-title{
+      font-weight:800;
+      margin-bottom:12px;
+    }
+
+    .options{
+      display:grid;
+      gap:10px;
+    }
+
+    .option{
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.08);
+      cursor:pointer;
+      transition:.2s ease;
+      color:var(--text);
+    }
+
+    .option:hover{background:rgba(255,255,255,.14)}
+    .option.correct{
+      border-color:rgba(110,231,183,.8);
+      background:rgba(110,231,183,.16);
+    }
+
+    .option.wrong{
+      border-color:rgba(255,123,123,.9);
+      background:rgba(255,123,123,.14);
+    }
+
+    .feedback{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:14px;
+      display:none;
+      background:rgba(0,0,0,.12);
+    }
+
+    .score-board{
+      margin-top:18px;
+      padding:18px;
+      border-radius:20px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.15);
+      font-size:1.1rem;
+      font-weight:800;
+    }
+
+    .match-layout{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+
+    .match-column{
+      padding:16px;
+      border-radius:22px;
+      background:rgba(255,255,255,.09);
+      border:1px solid rgba(255,255,255,.14);
+    }
+
+    .match-item{
+      padding:14px;
+      border-radius:16px;
+      margin-bottom:10px;
+      cursor:pointer;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      transition:.2s ease;
+    }
+
+    .match-item:hover{
+      transform:translateY(-2px);
+      background:rgba(255,255,255,.14);
+    }
+
+    .match-item.selected{
+      outline:2px solid #7ef9ff;
+      background:rgba(126,249,255,.16);
+    }
+
+    .match-item.matched{
+      background:rgba(110,231,183,.18);
+      border-color:rgba(110,231,183,.8);
+      cursor:default;
+    }
+
+    .match-status,.final-note{
+      margin-top:16px;
+      padding:14px 16px;
+      border-radius:16px;
+      background:rgba(0,0,0,.12);
+    }
+
+    footer{
+      margin-top:34px;
+      padding:26px;
+      text-align:center;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:26px;
+    }
+
+    .small{font-size:.95rem; color:var(--muted)}
+    .center{text-align:center}
+
+    @media (max-width: 980px){
+      .hero,.grid-2,.sim-layout,.match-layout{grid-template-columns:1fr}
+      .applications,.states{grid-template-columns:1fr}
+      .hero{min-height:auto}
+      .hero-visual{min-height:420px}
+      .scene{min-height:390px}
+      .nav{flex-direction:column; align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <div class="bubble"></div>
+  <div class="bubble2"></div>
+  <div class="bubble3"></div>
+
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">🌊</div>
+        <div>
+          <div>Fisika Interaktif</div>
+          <div class="small">Gaya Archimedes</div>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="#materi">📘 Materi</a>
+        <a href="#simulasi">🧪 Simulasi</a>
+        <a href="#latihan">📝 Latihan</a>
+        <a href="#matching">🧩 Mencocokkan</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card hero-text">
+        <div class="eyebrow">✨ Media belajar modern • interaktif • responsif</div>
+        <h1>Gaya Archimedes</h1>
+        <p class="subtitle">
+          Memahami mengapa benda bisa <strong>terapung</strong>, <strong>melayang</strong>, atau <strong>tenggelam</strong>.
+          Belajar konsep, rumus, simulasi, dan latihan soal dalam satu halaman yang seru.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#materi">Mulai Belajar</a>
+          <a class="btn" href="#simulasi">Coba Simulasi</a>
+          <a class="btn" href="#latihan">Kerjakan Soal</a>
+        </div>
+        <div class="highlight">
+          <strong>Ide utama:</strong> Saat benda berada di dalam fluida, benda itu mendapat gaya ke atas yang disebut
+          <strong>gaya Archimedes</strong> atau <strong>gaya apung</strong>.
+        </div>
+      </div>
+
+      <div class="hero-card hero-visual">
+        <div class="scene">
+          <div class="sun"></div>
+          <div class="boat"></div>
+          <div class="wave"></div>
+          <div class="wave2"></div>
+          <div class="waterline"></div>
+          <div class="float-object">Benda</div>
+          <div class="force up"></div>
+          <div class="force-label label-up">Fa ↑</div>
+          <div class="force down"></div>
+          <div class="force-label label-down">W ↓</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="materi">
+      <h2 class="section-title"><span class="badge">📘</span> Pengantar Materi</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Apa itu Gaya Archimedes?</h3>
+          <p>
+            Gaya Archimedes adalah gaya ke atas yang dialami benda ketika benda tersebut berada di dalam fluida,
+            seperti air atau minyak. Gaya ini membuat beberapa benda dapat terapung, ada yang melayang,
+            dan ada juga yang tenggelam.
+          </p>
+          <div class="highlight">
+            Semakin besar fluida yang dipindahkan oleh benda, semakin besar pula gaya apung yang bekerja pada benda itu.
+          </div>
+          <p>
+            Dalam kehidupan sehari-hari, konsep ini tampak pada kapal laut, pelampung, kapal selam, ikan,
+            dan bahkan balon udara sebagai analogi gaya apung pada gas.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Siapa Archimedes?</h3>
+          <p>
+            Archimedes adalah ilmuwan Yunani kuno yang terkenal karena banyak penemuan di bidang matematika dan fisika.
+            Salah satu gagasannya yang sangat penting adalah bahwa benda yang dicelupkan ke dalam fluida akan mengalami
+            gaya ke atas sebesar berat fluida yang dipindahkan.
+          </p>
+          <div class="mini-list">
+            <div class="mini-item">🧠 Tokoh penting dalam sejarah sains.</div>
+            <div class="mini-item">🚢 Menjelaskan mengapa kapal baja dapat tetap mengapung.</div>
+            <div class="mini-item">🌍 Konsepnya dipakai di banyak teknologi modern.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="badge">💡</span> Konsep Inti Gaya Archimedes</h2>
+      <div class="card">
+        <p>
+          Saat sebuah benda dimasukkan ke dalam fluida, bagian bawah benda mendapat tekanan lebih besar daripada bagian atas.
+          Perbedaan tekanan ini menghasilkan gaya netto ke atas yang disebut <strong>gaya apung</strong>.
+        </p>
+        <div class="highlight">
+          <strong>Hukum Archimedes:</strong> Benda yang dicelupkan sebagian atau seluruhnya ke dalam fluida
+          akan mengalami gaya ke atas yang besarnya sama dengan berat fluida yang dipindahkan oleh benda tersebut.
+        </div>
+        <p>
+          Besarnya gaya apung dipengaruhi oleh <strong>massa jenis fluida</strong>, <strong>percepatan gravitasi</strong>,
+          dan <strong>volume benda yang tercelup</strong>. Karena itu, benda yang sama bisa punya perilaku berbeda
+          jika dimasukkan ke fluida yang berbeda.
+        </p>
+
+        <div class="states">
+          <div class="state">
+            <span class="icon">🟢</span>
+            <h4>Terapung</h4>
+            <p>Benda berada di permukaan. Umumnya massa jenis benda lebih kecil daripada massa jenis fluida.</p>
+          </div>
+          <div class="state">
+            <span class="icon">🟡</span>
+            <h4>Melayang</h4>
+            <p>Benda seolah diam di tengah fluida. Massa jenis benda hampir sama dengan massa jenis fluida.</p>
+          </div>
+          <div class="state">
+            <span class="icon">🔴</span>
+            <h4>Tenggelam</h4>
+            <p>Benda turun ke dasar. Umumnya massa jenis benda lebih besar daripada massa jenis fluida.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="badge">🧮</span> Rumus dan Penjelasan</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="formula">F<sub>a</sub> = ρ × g × V</div>
+          <p><strong>Keterangan:</strong></p>
+          <p>• <strong>F<sub>a</sub></strong> = gaya Archimedes (Newton)</p>
+          <p>• <strong>ρ</strong> = massa jenis fluida (kg/m³)</p>
+          <p>• <strong>g</strong> = percepatan gravitasi (m/s²)</p>
+          <p>• <strong>V</strong> = volume benda yang tercelup (m³)</p>
+        </div>
+        <div class="card">
+          <h3>Interpretasi Rumus</h3>
+          <p>
+            Jika nilai <strong>ρ</strong> fluida lebih besar, maka gaya apung juga lebih besar. Itulah sebabnya benda
+            lebih mudah terapung di air laut daripada di air tawar.
+          </p>
+          <p>
+            Jika volume yang tercelup bertambah, fluida yang dipindahkan juga bertambah. Akibatnya gaya Archimedes menjadi lebih besar.
+          </p>
+          <div class="highlight">
+            <strong>Syarat keadaan benda:</strong><br>
+            • <strong>Terapung</strong> jika ρ benda &lt; ρ fluida<br>
+            • <strong>Melayang</strong> jika ρ benda ≈ ρ fluida<br>
+            • <strong>Tenggelam</strong> jika ρ benda &gt; ρ fluida
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="badge">🎯</span> Visualisasi Konsep</h2>
+      <div class="card">
+        <p>
+          Pada gambar dan simulasi di bawah, panah ke bawah menunjukkan <strong>gaya berat</strong>,
+          sedangkan panah ke atas menunjukkan <strong>gaya Archimedes</strong>. Perhatikan bahwa saat
+          nilai massa jenis dan volume berubah, posisi benda juga ikut berubah.
+        </p>
+        <div class="highlight">
+          Jika gaya Archimedes lebih besar atau dapat menyeimbangkan berat benda, benda tidak tenggelam sepenuhnya.
+        </div>
+      </div>
+    </section>
+
+    <section id="simulasi">
+      <h2 class="section-title"><span class="badge">🧪</span> Simulasi Interaktif</h2>
+      <div class="sim-layout">
+        <div class="sim-panel">
+          <h3>Atur Nilai Simulasi</h3>
+
+          <div class="range-group">
+            <div class="range-header">
+              <span>Massa jenis benda (kg/m³)</span>
+              <span id="rhoBendaVal">800</span>
+            </div>
+            <input id="rhoBenda" type="range" min="200" max="1800" step="10" value="800">
+          </div>
+
+          <div class="range-group">
+            <div class="range-header">
+              <span>Massa jenis fluida (kg/m³)</span>
+              <span id="rhoFluidaVal">1000</span>
+            </div>
+            <input id="rhoFluida" type="range" min="500" max="1400" step="10" value="1000">
+          </div>
+
+          <div class="range-group">
+            <div class="range-header">
+              <span>Volume benda tercelup (m³)</span>
+              <span id="volumeVal">0.080</span>
+            </div>
+            <input id="volume" type="range" min="0.020" max="0.150" step="0.001" value="0.080">
+          </div>
+
+          <div class="range-group">
+            <div class="range-header">
+              <span>Percepatan gravitasi (m/s²)</span>
+              <span id="gVal">9.8</span>
+            </div>
+            <input id="gravitasi" type="range" min="1.6" max="12.0" step="0.1" value="9.8">
+          </div>
+
+          <div id="statusPill" class="status-pill status-float">Status: Terapung</div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div>Gaya Archimedes</div>
+              <div class="big" id="faOut">784.00 N</div>
+            </div>
+            <div class="metric">
+              <div>Berat Benda</div>
+              <div class="big" id="wOut">627.20 N</div>
+            </div>
+            <div class="metric">
+              <div>Perbandingan ρ benda / ρ fluida</div>
+              <div class="big" id="ratioOut">0.80</div>
+            </div>
+            <div class="metric">
+              <div>Kesimpulan</div>
+              <div class="big" id="shortState">Terapung</div>
+            </div>
+          </div>
+
+          <div class="calc-box" id="calcBox">
+            F<sub>a</sub> = 1000 × 9.8 × 0.080 = 784.00 N<br>
+            W = 800 × 9.8 × 0.080 = 627.20 N
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="resetSimulation()">Ulangi Simulasi</button>
+            <button class="btn" onclick="randomSimulation()">Coba Nilai Acak</button>
+          </div>
+        </div>
+
+        <div class="sim-panel">
+          <h3>Visual Simulasi</h3>
+          <div class="sim-water">
+            <div class="sim-surface"></div>
+            <div id="simObject" class="sim-object">Benda</div>
+
+            <div id="arrowUp" class="arrow up"></div>
+            <div id="arrowDown" class="arrow down"></div>
+
+            <div id="labelUp" class="sim-label">Fa ↑</div>
+            <div id="labelDown" class="sim-label">W ↓</div>
+          </div>
+          <p class="small" style="margin-top:12px">
+            Catatan: simulasi ini disederhanakan untuk membantu memahami hubungan antara massa jenis, volume tercelup, gravitasi, dan keadaan benda.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="badge">🚢</span> Penerapan dalam Kehidupan Sehari-hari</h2>
+      <div class="applications">
+        <div class="app">
+          <div class="emoji">🚢</div>
+          <h3>Kapal Laut</h3>
+          <p>Kapal dibuat berongga sehingga massa jenis rata-ratanya cukup kecil untuk dapat mengapung di air.</p>
+        </div>
+        <div class="app">
+          <div class="emoji">⚓</div>
+          <h3>Kapal Selam</h3>
+          <p>Kapal selam mengatur jumlah air di tangki ballast untuk terapung, melayang, atau tenggelam.</p>
+        </div>
+        <div class="app">
+          <div class="emoji">🛟</div>
+          <h3>Pelampung</h3>
+          <p>Pelampung membantu tubuh tetap di atas air karena menambah volume dan gaya apung.</p>
+        </div>
+        <div class="app">
+          <div class="emoji">🐟</div>
+          <h3>Ikan</h3>
+          <p>Ikan dapat naik dan turun di air dengan mengatur kantung renang sehingga keseimbangannya berubah.</p>
+        </div>
+        <div class="app">
+          <div class="emoji">🧪</div>
+          <h3>Hidrometer</h3>
+          <p>Alat ini memanfaatkan kedalaman terapung untuk mengukur massa jenis cairan.</p>
+        </div>
+        <div class="app">
+          <div class="emoji">🎈</div>
+          <h3>Balon Udara</h3>
+          <p>Udara panas di dalam balon memiliki massa jenis lebih kecil sehingga balon mendapat gaya apung di udara.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="badge">🧾</span> Ringkasan Materi</h2>
+      <div class="card">
+        <div class="summary-list">
+          <div class="summary-item">1. Gaya Archimedes adalah gaya ke atas yang bekerja pada benda di dalam fluida.</div>
+          <div class="summary-item">2. Besarnya gaya apung mengikuti rumus <strong>F<sub>a</sub> = ρ × g × V</strong>.</div>
+          <div class="summary-item">3. Gaya apung bertambah jika massa jenis fluida, gravitasi, atau volume tercelup bertambah.</div>
+          <div class="summary-item">4. Benda terapung jika massa jenis benda lebih kecil daripada massa jenis fluida.</div>
+          <div class="summary-item">5. Benda melayang jika massa jenis benda hampir sama dengan massa jenis fluida.</div>
+          <div class="summary-item">6. Benda tenggelam jika massa jenis benda lebih besar daripada massa jenis fluida.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="latihan">
+      <h2 class="section-title"><span class="badge">📝</span> Latihan Soal Pilihan Ganda</h2>
+      <div class="card">
+        <p>Jawab setiap soal. Setelah memilih jawaban, kamu akan langsung mendapat umpan balik dan pembahasan singkat.</p>
+        <div id="quizContainer"></div>
+        <div class="score-board" id="scoreBoard">Skor sementara: 0 / 10</div>
+        <div style="margin-top:16px">
+          <button class="btn btn-primary" onclick="resetQuiz()">Kerjakan Lagi</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="matching">
+      <h2 class="section-title"><span class="badge">🧩</span> Latihan Mencocokkan</h2>
+      <div class="card">
+        <p>
+          Klik satu item di kolom kiri, lalu klik pasangan yang tepat di kolom kanan.
+          Cocokkan istilah dengan definisi atau contoh yang sesuai.
+        </p>
+
+        <div class="match-layout">
+          <div class="match-column">
+            <h3>Kolom Istilah</h3>
+            <div id="leftColumn"></div>
+          </div>
+          <div class="match-column">
+            <h3>Kolom Pasangan</h3>
+            <div id="rightColumn"></div>
+          </div>
+        </div>
+
+        <div class="match-status" id="matchStatus">Progress: 0 / 5 pasangan benar</div>
+        <div style="margin-top:16px">
+          <button class="btn btn-primary" onclick="resetMatching()">Ulangi Game</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title"><span class="badge">🏁</span> Penutup</h2>
+      <div class="card center">
+        <h3>Hebat! Kamu sudah mempelajari Gaya Archimedes.</h3>
+        <p>
+          Terus eksplorasi hubungan antara gaya, massa jenis, dan fluida. Semakin sering mencoba simulasi dan soal,
+          semakin mudah memahami mengapa benda bisa terapung, melayang, atau tenggelam.
+        </p>
+        <div class="final-note">
+          Belajar fisika akan lebih mudah jika konsepnya divisualisasikan. Coba ulangi simulasi dan lihat bagaimana perubahan kecil bisa membuat hasil berbeda.
+        </div>
+        <div style="margin-top:18px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <a href="#simulasi" class="btn btn-primary">Ulangi Simulasi</a>
+          <a href="#latihan" class="btn">Kerjakan Soal Lagi</a>
+          <a href="#materi" class="btn">Baca Ringkasan</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Gaya Archimedes Interaktif</strong><br>
+      <span class="small">Belajar konsep fluida dengan visual, simulasi, dan latihan yang menyenangkan.</span><br><br>
+      <span class="small"><strong>Pengembang:</strong> Fredynandus Takalamingan, S.Si - SMA Negeri 2 Bitung</span>
+    </footer>
+  </main>
+
+  <script>
+    // =========================
+    // SIMULASI ARCHIMEDES
+    // =========================
+    const rhoBenda = document.getElementById('rhoBenda');
+    const rhoFluida = document.getElementById('rhoFluida');
+    const volume = document.getElementById('volume');
+    const gravitasi = document.getElementById('gravitasi');
+
+    const rhoBendaVal = document.getElementById('rhoBendaVal');
+    const rhoFluidaVal = document.getElementById('rhoFluidaVal');
+    const volumeVal = document.getElementById('volumeVal');
+    const gVal = document.getElementById('gVal');
+
+    const faOut = document.getElementById('faOut');
+    const wOut = document.getElementById('wOut');
+    const ratioOut = document.getElementById('ratioOut');
+    const shortState = document.getElementById('shortState');
+    const statusPill = document.getElementById('statusPill');
+    const calcBox = document.getElementById('calcBox');
+
+    const simObject = document.getElementById('simObject');
+    const arrowUp = document.getElementById('arrowUp');
+    const arrowDown = document.getElementById('arrowDown');
+    const labelUp = document.getElementById('labelUp');
+    const labelDown = document.getElementById('labelDown');
+
+    function updateSimulation() {
+      const rb = parseFloat(rhoBenda.value);
+      const rf = parseFloat(rhoFluida.value);
+      const vol = parseFloat(volume.value);
+      const g = parseFloat(gravitasi.value);
+
+      rhoBendaVal.textContent = rb.toFixed(0);
+      rhoFluidaVal.textContent = rf.toFixed(0);
+      volumeVal.textContent = vol.toFixed(3);
+      gVal.textContent = g.toFixed(1);
+
+      const Fa = rf * g * vol;
+      const W = rb * g * vol;
+      const ratio = rb / rf;
+
+      faOut.innerHTML = Fa.toFixed(2) + ' N';
+      wOut.innerHTML = W.toFixed(2) + ' N';
+      ratioOut.innerHTML = ratio.toFixed(2);
+
+      let state = '';
+      let topPos = 190;
+      let objectScale = 1;
+      let pillClass = 'status-float';
+
+      if (Math.abs(ratio - 1) <= 0.05) {
+        state = 'Melayang';
+        topPos = 215;
+        objectScale = 1.03;
+        pillClass = 'status-neutral';
+      } else if (ratio < 1) {
+        state = 'Terapung';
+        topPos = 145;
+        objectScale = 1;
+        pillClass = 'status-float';
+      } else {
+        state = 'Tenggelam';
+        topPos = 290;
+        objectScale = 1.06;
+        pillClass = 'status-sink';
+      }
+
+      shortState.textContent = state;
+      statusPill.textContent = 'Status: ' + state;
+      statusPill.className = 'status-pill ' + pillClass;
+
+      const size = 90 + (vol * 280);
+      simObject.style.width = size + 'px';
+      simObject.style.height = size + 'px';
+      simObject.style.top = topPos + 'px';
+      simObject.style.transform = 'translateX(-50%) scale(' + objectScale + ')';
+
+      const upHeight = Math.max(50, Math.min(150, Fa / 8));
+      const downHeight = Math.max(50, Math.min(150, W / 8));
+
+      arrowUp.style.height = upHeight + 'px';
+      arrowDown.style.height = downHeight + 'px';
+
+      arrowUp.style.top = (topPos - upHeight - 10) + 'px';
+      arrowDown.style.top = (topPos + size + 15) + 'px';
+
+      labelUp.style.top = (topPos - upHeight - 20) + 'px';
+      labelDown.style.top = (topPos + size + downHeight + 22) + 'px';
+
+      calcBox.innerHTML =
+        'F<sub>a</sub> = ' + rf.toFixed(0) + ' × ' + g.toFixed(1) + ' × ' + vol.toFixed(3) +
+        ' = <strong>' + Fa.toFixed(2) + ' N</strong><br>' +
+        'W = ' + rb.toFixed(0) + ' × ' + g.toFixed(1) + ' × ' + vol.toFixed(3) +
+        ' = <strong>' + W.toFixed(2) + ' N</strong><br>' +
+        'Perbandingan massa jenis = ' + rb.toFixed(0) + ' / ' + rf.toFixed(0) + ' = <strong>' + ratio.toFixed(2) + '</strong>';
+    }
+
+    [rhoBenda, rhoFluida, volume, gravitasi].forEach(el => el.addEventListener('input', updateSimulation));
+
+    function resetSimulation() {
+      rhoBenda.value = 800;
+      rhoFluida.value = 1000;
+      volume.value = 0.080;
+      gravitasi.value = 9.8;
+      updateSimulation();
+      location.hash = '#simulasi';
+    }
+
+    function randomSimulation() {
+      rhoBenda.value = Math.floor(Math.random() * 160 + 20) * 10;
+      rhoFluida.value = Math.floor(Math.random() * 90 + 50) * 10;
+      volume.value = (Math.random() * 0.13 + 0.02).toFixed(3);
+      gravitasi.value = (Math.random() * 10.4 + 1.6).toFixed(1);
+      updateSimulation();
+    }
+
+    // =========================
+    // QUIZ PILIHAN GANDA
+    // =========================
+    const quizData = [
+      {
+        question: '1. Gaya Archimedes adalah ...',
+        options: [
+          'gaya gesek yang bekerja pada benda',
+          'gaya ke atas yang dialami benda di dalam fluida',
+          'gaya magnet yang menarik benda',
+          'gaya pegas yang menekan benda'
+        ],
+        answer: 1,
+        explanation: 'Gaya Archimedes adalah gaya apung, yaitu gaya ke atas yang bekerja pada benda di dalam fluida.'
+      },
+      {
+        question: '2. Rumus gaya Archimedes adalah ...',
+        options: ['F = m × a', 'P = F / A', 'Fa = ρ × g × V', 'W = m × g'],
+        answer: 2,
+        explanation: 'Rumus gaya Archimedes adalah Fa = ρ × g × V.'
+      },
+      {
+        question: '3. Jika massa jenis benda lebih kecil daripada massa jenis fluida, maka benda cenderung ...',
+        options: ['tenggelam', 'menguap', 'terapung', 'pecah'],
+        answer: 2,
+        explanation: 'Benda terapung jika massa jenisnya lebih kecil daripada massa jenis fluida.'
+      },
+      {
+        question: '4. Besarnya gaya apung dipengaruhi oleh hal berikut, kecuali ...',
+        options: ['massa jenis fluida', 'gravitasi', 'volume tercelup', 'warna benda'],
+        answer: 3,
+        explanation: 'Warna benda tidak memengaruhi besar gaya Archimedes.'
+      },
+      {
+        question: '5. Benda melayang di dalam fluida jika ...',
+        options: [
+          'massa jenis benda jauh lebih besar',
+          'massa jenis benda sama atau hampir sama dengan massa jenis fluida',
+          'volume benda nol',
+          'gaya berat tidak ada'
+        ],
+        answer: 1,
+        explanation: 'Melayang terjadi ketika massa jenis benda hampir sama dengan massa jenis fluida.'
+      },
+      {
+        question: '6. Kapal laut dapat mengapung karena ...',
+        options: [
+          'terbuat dari logam yang selalu ringan',
+          'warnanya terang',
+          'massa jenis rata-rata kapal dibuat cukup kecil',
+          'tidak dipengaruhi gravitasi'
+        ],
+        answer: 2,
+        explanation: 'Kapal dibuat berongga sehingga massa jenis rata-ratanya cukup kecil untuk mengapung.'
+      },
+      {
+        question: '7. Jika volume benda yang tercelup bertambah, maka gaya Archimedes akan ...',
+        options: ['berkurang', 'tetap nol', 'bertambah', 'hilang'],
+        answer: 2,
+        explanation: 'Semakin besar volume tercelup, semakin besar fluida yang dipindahkan, sehingga gaya Archimedes bertambah.'
+      },
+      {
+        question: '8. Seorang siswa memasukkan benda ke dalam air. Jika gaya apung sama dengan berat benda, maka benda ...',
+        options: ['melayang atau terapung seimbang', 'pasti pecah', 'pasti tenggelam cepat', 'naik ke udara'],
+        answer: 0,
+        explanation: 'Ketika gaya apung menyeimbangkan berat benda, benda berada dalam keadaan setimbang, bisa melayang atau terapung.'
+      },
+      {
+        question: '9. Alat yang memanfaatkan prinsip Archimedes untuk mengukur massa jenis cairan adalah ...',
+        options: ['termometer', 'hidrometer', 'barometer', 'amperemeter'],
+        answer: 1,
+        explanation: 'Hidrometer bekerja berdasarkan kedalaman terapung dalam zat cair.'
+      },
+      {
+        question: '10. Jika benda dimasukkan ke air laut, biasanya benda lebih mudah terapung dibanding di air tawar karena ...',
+        options: [
+          'air laut lebih dingin',
+          'massa jenis air laut lebih besar',
+          'air tawar lebih bening',
+          'gravitasi di laut lebih kecil'
+        ],
+        answer: 1,
+        explanation: 'Air laut memiliki massa jenis lebih besar, sehingga gaya apung yang diberikan juga lebih besar.'
+      }
+    ];
+
+    const quizContainer = document.getElementById('quizContainer');
+    const scoreBoard = document.getElementById('scoreBoard');
+    let quizScore = 0;
+    let answeredCount = 0;
+
+    function renderQuiz() {
+      quizContainer.innerHTML = '';
+      quizData.forEach((q, index) => {
+        const questionEl = document.createElement('div');
+        questionEl.className = 'quiz-question';
+
+        const title = document.createElement('div');
+        title.className = 'question-title';
+        title.textContent = q.question;
+        questionEl.appendChild(title);
+
+        const options = document.createElement('div');
+        options.className = 'options';
+
+        q.options.forEach((opt, optIndex) => {
+          const optionBtn = document.createElement('button');
+          optionBtn.className = 'option';
+          optionBtn.textContent = opt;
+          optionBtn.onclick = () => checkAnswer(index, optIndex, questionEl);
+          options.appendChild(optionBtn);
+        });
+
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback';
+        feedback.id = 'feedback-' + index;
+
+        questionEl.appendChild(options);
+        questionEl.appendChild(feedback);
+        quizContainer.appendChild(questionEl);
+      });
+    }
+
+    function checkAnswer(questionIndex, selectedIndex, questionEl) {
+      if (questionEl.dataset.answered === 'true') return;
+
+      const q = quizData[questionIndex];
+      const options = questionEl.querySelectorAll('.option');
+      const feedback = questionEl.querySelector('.feedback');
+
+      questionEl.dataset.answered = 'true';
+      answeredCount++;
+
+      options.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.answer) btn.classList.add('correct');
+        if (idx === selectedIndex && idx !== q.answer) btn.classList.add('wrong');
+      });
+
+      if (selectedIndex === q.answer) {
+        quizScore++;
+        feedback.innerHTML = '<strong>Benar!</strong> ' + q.explanation;
+      } else {
+        feedback.innerHTML = '<strong>Salah.</strong> ' + q.explanation;
+      }
+
+      feedback.style.display = 'block';
+      scoreBoard.textContent = 'Skor sementara: ' + quizScore + ' / ' + quizData.length;
+
+      if (answeredCount === quizData.length) {
+        scoreBoard.textContent = 'Skor akhir: ' + quizScore + ' / ' + quizData.length + ' • Bagus, terus tingkatkan pemahamanmu!';
+      }
+    }
+
+    function resetQuiz() {
+      quizScore = 0;
+      answeredCount = 0;
+      renderQuiz();
+      scoreBoard.textContent = 'Skor sementara: 0 / ' + quizData.length;
+      location.hash = '#latihan';
+    }
+
+    // =========================
+    // MATCHING GAME
+    // =========================
+    const matchPairs = [
+      { left: 'Terapung', right: 'Massa jenis benda lebih kecil dari massa jenis fluida' },
+      { left: 'Melayang', right: 'Massa jenis benda hampir sama dengan massa jenis fluida' },
+      { left: 'Tenggelam', right: 'Massa jenis benda lebih besar dari massa jenis fluida' },
+      { left: 'Hidrometer', right: 'Alat untuk mengukur massa jenis cairan' },
+      { left: 'Kapal selam', right: 'Mengatur tangki ballast untuk naik atau turun' }
+    ];
+
+    const leftColumn = document.getElementById('leftColumn');
+    const rightColumn = document.getElementById('rightColumn');
+    const matchStatus = document.getElementById('matchStatus');
+
+    let selectedLeft = null;
+    let selectedRight = null;
+    let matchedCount = 0;
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderMatching() {
+      leftColumn.innerHTML = '';
+      rightColumn.innerHTML = '';
+      matchedCount = 0;
+      selectedLeft = null;
+      selectedRight = null;
+      matchStatus.textContent = 'Progress: 0 / ' + matchPairs.length + ' pasangan benar';
+
+      const leftItems = shuffle(matchPairs.map((p, index) => ({ id:index, text:p.left })));
+      const rightItems = shuffle(matchPairs.map((p, index) => ({ id:index, text:p.right })));
+
+      leftItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'match-item';
+        div.textContent = item.text;
+        div.dataset.id = item.id;
+        div.dataset.side = 'left';
+        div.onclick = () => selectMatch(div, 'left');
+        leftColumn.appendChild(div);
+      });
+
+      rightItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'match-item';
+        div.textContent = item.text;
+        div.dataset.id = item.id;
+        div.dataset.side = 'right';
+        div.onclick = () => selectMatch(div, 'right');
+        rightColumn.appendChild(div);
+      });
+    }
+
+    function selectMatch(el, side) {
+      if (el.classList.contains('matched')) return;
+
+      if (side === 'left') {
+        document.querySelectorAll('#leftColumn .match-item').forEach(i => i.classList.remove('selected'));
+        selectedLeft = el;
+        el.classList.add('selected');
+      } else {
+        document.querySelectorAll('#rightColumn .match-item').forEach(i => i.classList.remove('selected'));
+        selectedRight = el;
+        el.classList.add('selected');
+      }
+
+      if (selectedLeft && selectedRight) {
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      const leftId = selectedLeft.dataset.id;
+      const rightId = selectedRight.dataset.id;
+
+      if (leftId === rightId) {
+        selectedLeft.classList.remove('selected');
+        selectedRight.classList.remove('selected');
+        selectedLeft.classList.add('matched');
+        selectedRight.classList.add('matched');
+        matchedCount++;
+        matchStatus.textContent = 'Progress: ' + matchedCount + ' / ' + matchPairs.length + ' pasangan benar';
+        if (matchedCount === matchPairs.length) {
+          matchStatus.textContent = 'Hebat! Semua pasangan cocok: ' + matchedCount + ' / ' + matchPairs.length;
+        }
+      } else {
+        const leftTemp = selectedLeft;
+        const rightTemp = selectedRight;
+        matchStatus.textContent = 'Belum cocok, coba lagi. Progress: ' + matchedCount + ' / ' + matchPairs.length;
+        setTimeout(() => {
+          leftTemp.classList.remove('selected');
+          rightTemp.classList.remove('selected');
+        }, 400);
+      }
+
+      selectedLeft = null;
+      selectedRight = null;
+    }
+
+    function resetMatching() {
+      renderMatching();
+      location.hash = '#matching';
+    }
+
+    updateSimulation();
+    renderQuiz();
+    renderMatching();
+  </script>
+</body>
+</html>
